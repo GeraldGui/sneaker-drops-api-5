@@ -10,7 +10,7 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest
-public class SneakerRepository {
+public class SneakerRepositoryTest {
 
     @Autowired
     private SneakerRepository sneakerRepository;
@@ -30,6 +30,19 @@ public class SneakerRepository {
         // Assert
         assertEquals("Jordan Rise", found.getModel());
         assertEquals(2025, found.getReleaseYear());
-        assertEquals(200.00, found.getPrice());
+        assertEquals(200.00, found.getPrice(), 0.001);
+    }
+
+    @Test
+    void findById_SavedSneakerWithBrand_KeepsTheRelationship() {
+        // Arrange
+        Brand redBook = entityManager.persistAndFlush(new Brand("RedBook"));
+        Sneaker saved = entityManager.persistAndFlush(new Sneaker("New Rise", 100.00, 2020, redBook));
+
+        // Act
+        Sneaker found = sneakerRepository.findById(saved.getId()).orElseThrow();
+
+        // Assert
+        assertEquals("RedBook", found.getBrand().getName());
     }
 }
